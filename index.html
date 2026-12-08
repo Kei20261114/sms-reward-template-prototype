@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>奖励金到账短信模板配置 - 后台原型</title>
+<meta name="claude:search" content="后台管理原型页面：营销管理下的短信营销配置，动账通知页签新增配置列，点击配置按钮弹出奖励金到账短信模板窗口，可编辑短信内容、插入变量，并搜索勾选使用该模板的活动。界面为蓝色顶栏加左侧菜单的传统管理后台风格，顶部虚线框内是演示用切换按钮。">
+
+<style>
+  :root{color-scheme:light}
+  *{box-sizing:border-box}
+  button{color:#303133}
+  body{margin:0;font-family:-apple-system,"PingFang SC","Helvetica Neue",Arial,sans-serif;font-size:14px;color:#303133;background:#e9ecf0}
+  /* 演示用区域（框外） */
+  .demo{max-width:1180px;margin:16px auto 0;padding:10px 14px;border:1px dashed #b0b6c0;background:#fff;border-radius:6px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;font-size:13px}
+  .demo b{color:#e6a23c}
+  .demo button{color:#303133;border:1px solid #c5cad3;background:#fff;border-radius:4px;padding:4px 12px;cursor:pointer}
+  .demo button.on{background:#409eff;border-color:#409eff;color:#fff}
+  .demo a{color:#409eff}
+  /* 后台界面框 */
+  .frame{max-width:1180px;margin:12px auto 40px;background:#f0f2f5;border:1px solid #cfd4dc;border-radius:6px;overflow:hidden;position:relative;min-height:640px}
+  .topbar{height:46px;background:#1f5fa8;color:#fff;display:flex;align-items:center;padding:0 16px;gap:22px}
+  .topbar .r{margin-left:auto;display:flex;gap:18px}
+  .layout{display:flex;min-height:594px}
+  .side{width:180px;background:#dfeaf3;padding:10px 0}
+  .side div{padding:10px 18px;color:#46627f}
+  .side .grp{font-weight:600;color:#1f5fa8}
+  .side .act{background:#c9dcee;color:#1f5fa8}
+  .main{flex:1;padding:12px 18px}
+  .crumb{color:#606266;margin-bottom:10px}
+  .crumb span{color:#909399;margin:0 6px}
+  .card{background:#fff;border:1px solid #e4e7ed;border-radius:4px}
+  .tabs{display:flex;border-bottom:1px solid #e4e7ed;background:#f5f7fa}
+  .tabs div{padding:11px 20px;color:#606266}
+  .tabs .t-act{background:#fff;color:#409eff;border-bottom:2px solid #409eff;margin-bottom:-1px}
+  .pad{padding:16px}
+  table{width:100%;border-collapse:collapse}
+  th,td{border:1px solid #ebeef5;padding:10px 12px;text-align:center}
+  th{background:#f5f7fa;color:#606266;font-weight:600}
+  input[type=text],input[type=number],select,textarea{border:1px solid #dcdfe6;border-radius:4px;padding:7px 10px;font:inherit;color:#303133;background:#fff}
+  .sel{min-width:110px;text-align:left}
+  .sw{display:inline-block;width:40px;height:20px;border-radius:10px;background:#13ce66;position:relative;vertical-align:middle}
+  .sw::after{content:"";position:absolute;right:2px;top:2px;width:16px;height:16px;border-radius:50%;background:#fff}
+  .btn{color:#303133;border:1px solid #dcdfe6;background:#fff;border-radius:4px;padding:7px 16px;cursor:pointer;font:inherit}
+  .btn.pri{background:#409eff;border-color:#409eff;color:#fff}
+  .btn.sm{padding:4px 12px}
+  .btn[disabled]{opacity:.5;cursor:not-allowed}
+  th:nth-child(5),th:nth-child(6),th:nth-child(7),.linkbtn{white-space:nowrap}
+  .linkbtn{color:#409eff;border:1px solid #409eff;background:#fff;border-radius:4px;padding:4px 14px;cursor:pointer;font:inherit}
+  .save{margin-top:16px}
+  /* 弹窗 */
+  .mask{position:absolute;inset:0;background:rgba(0,0,0,.5);display:none;align-items:flex-start;justify-content:center;padding-top:40px;z-index:5}
+  .mask.show{display:flex}
+  .dlg{width:620px;background:#fff;border-radius:4px;box-shadow:0 4px 20px rgba(0,0,0,.25)}
+  .dlg .hd{display:flex;align-items:center;padding:16px 20px;border-bottom:1px solid #ebeef5;font-size:16px;font-weight:600}
+  .dlg .hd .x{margin-left:auto;cursor:pointer;color:#909399;font-weight:400}
+  .dlg .bd{padding:18px 20px;max-height:480px;overflow:auto}
+  .dlg .ft{padding:12px 20px;border-top:1px solid #ebeef5;text-align:right}
+  .row{display:flex;margin-bottom:16px}
+  .row>label{width:96px;padding-top:7px;text-align:right;padding-right:12px;color:#606266;flex:none}
+  .row>div{flex:1}
+  .row textarea{width:100%;height:110px;resize:vertical}
+  .cnt{text-align:right;color:#909399;font-size:12px;margin-top:2px}
+  .vars{margin-bottom:6px;display:flex;gap:8px;align-items:center;color:#606266}
+  .chip{border:1px solid #b3d8ff;background:#ecf5ff;color:#409eff;border-radius:3px;padding:2px 10px;cursor:pointer;font:inherit}
+  .acts{border:1px solid #e4e7ed;border-radius:4px}
+  .acts .s{padding:8px;border-bottom:1px solid #ebeef5;display:flex;gap:8px;align-items:center}
+  .acts .s input{flex:1}
+  .acts .l{max-height:210px;overflow:auto}
+  .acts .l label{display:flex;gap:8px;align-items:center;padding:8px 12px;border-bottom:1px solid #f2f3f5;cursor:pointer}
+  .acts .l label.dis{color:#c0c4cc;cursor:not-allowed}
+  .acts .l .empty{padding:20px;text-align:center;color:#909399}
+  .toast{position:absolute;top:60px;left:50%;transform:translateX(-50%);background:#f0f9eb;border:1px solid #e1f3d8;color:#67c23a;padding:10px 22px;border-radius:4px;display:none;z-index:9}
+</style>
+</head>
+<body>
+
+<!-- 演示用（不属于后台界面） -->
+<div class="demo">
+  <b>演示用</b>
+  <span>初始状态：</span>
+  <button id="d1" class="on" onclick="setDemo(0)">未配置</button>
+  <button id="d2" onclick="setDemo(1)">已配置</button>
+  <span style="margin-left:auto">PRD：<a href="https://wiki.bbops.ph/spaces/PD/pages/56690164" id="prdlink">Wiki PRD</a></span>
+</div>
+
+<!-- 后台界面 -->
+<div class="frame">
+  <div class="topbar"><span>当前时间：2026/12/08 10:50</span><div class="r"><span>简体中文</span><span>cs_kei</span></div></div>
+  <div class="layout">
+    <div class="side">
+      <div class="grp">营销管理</div>
+      <div class="act">短信营销配置</div>
+      <div>公告管理</div>
+    </div>
+    <div class="main">
+      <div class="crumb">位置<span>›</span>营销管理<span>›</span>短信营销配置</div>
+      <div class="card">
+        <div class="tabs"><div>渠道配置</div><div class="t-act">动账通知</div><div>数据统计</div></div>
+        <div class="pad">
+          <table>
+            <thead><tr><th>类型</th><th>业务场景</th><th>发送渠道</th><th>次数/天</th><th>状态</th><th>操作</th><th>配置</th><th>说明</th></tr></thead>
+            <tbody>
+              <tr>
+                <td>账户变动</td><td>奖励金到账（非充值类）</td>
+                <td><select class="sel"><option>渠道 B</option></select></td>
+                <td><input type="number" value="1000" style="width:90px"></td>
+                <td>开</td><td><span class="sw"></span></td>
+                <td><button class="linkbtn" onclick="openDlg()">配置</button></td>
+                <td>活动奖励到账提醒</td>
+              </tr>
+              <tr>
+                <td>账户变动</td><td>营销短信</td>
+                <td><select class="sel"><option>渠道 C</option></select></td>
+                <td><input type="number" value="1000" style="width:90px"></td>
+                <td>开</td><td><span class="sw"></span></td>
+                <td></td>
+                <td>营销短信路由配置（渠道/开关），内容不使用 -6541</td>
+              </tr>
+            </tbody>
+          </table>
+          <button class="btn pri save">保存</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="mask" id="mask">
+    <div class="dlg">
+      <div class="hd">奖励金到账短信模板<span class="x" onclick="closeDlg()">✕</span></div>
+      <div class="bd">
+        <div class="row">
+          <label>短信内容</label>
+          <div>
+            <div class="vars">插入变量：<button class="chip" onclick="ins('{amount}')">金额</button><button class="chip" onclick="ins('{activity_name}')">活动名</button></div>
+            <textarea id="tpl" maxlength="1000" oninput="refresh()"></textarea>
+            <div class="cnt"><span id="n">0</span> / 1000</div>
+          </div>
+        </div>
+        <div class="row" style="margin-bottom:0">
+          <label>使用活动</label>
+          <div>
+            <div class="acts">
+              <div class="s"><input type="text" id="kw" placeholder="搜索活动名称" oninput="renderList()"><span id="sel" style="color:#909399">已选 0</span></div>
+              <div class="l" id="list"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="ft"><button class="btn" onclick="closeDlg()">取消</button> <button class="btn pri" onclick="save()">保存</button></div>
+    </div>
+  </div>
+  <div class="toast" id="toast">保存成功</div>
+</div>
+
+<script>
+const ACTS=["Cashback 1.5% Daily","Bet Bonus 2% Daily","Daily Login New Year Event","Weekly Deposit Bonus","VIP Birthday Gift","Referral Reward","First Deposit Bonus","Lucky Spin Weekend","Slots Tournament Prize","Fishing Cashback","Monthly Loyalty Reward","Mystery Box"];
+let saved={tpl:"",sel:[]}; let cur={tpl:"",sel:[]}; let demo=0;
+const $=id=>document.getElementById(id);
+function setDemo(v){demo=v;$('d1').className=v==0?'on':'';$('d2').className=v==1?'on':'';}
+function openDlg(){
+  saved = demo==1 ? {tpl:"Bonus Received: {amount}\nActivity: {activity_name}\nMore exciting activities await you",sel:[ACTS[0],ACTS[1]]} : {tpl:"",sel:[]};
+  cur={tpl:saved.tpl,sel:[...saved.sel]};
+  $('tpl').value=cur.tpl; $('kw').value=""; refresh(); renderList();
+  $('mask').classList.add('show');
+}
+function closeDlg(){$('mask').classList.remove('show')}
+function refresh(){cur.tpl=$('tpl').value;$('n').textContent=cur.tpl.length;renderList()}
+function ins(t){const e=$('tpl');const s=e.selectionStart,en=e.selectionEnd;e.value=e.value.slice(0,s)+t+e.value.slice(en);e.focus();e.selectionStart=e.selectionEnd=s+t.length;refresh()}
+function renderList(){
+  const kw=$('kw').value.trim().toLowerCase();const ok=cur.tpl.trim().length>0;
+  const items=ACTS.filter(a=>a.toLowerCase().includes(kw));
+  $('list').innerHTML=items.length?items.map(a=>`<label class="${ok?'':'dis'}"><input type="checkbox" ${cur.sel.includes(a)?'checked':''} ${ok?'':'disabled'} onchange="tog('${a.replace(/'/g,"\\'")}',this.checked)">${a}</label>`).join(''):'<div class="empty">暂无数据</div>';
+  $('sel').textContent='已选 '+cur.sel.length;
+}
+function tog(a,c){cur.sel=c?[...cur.sel,a]:cur.sel.filter(x=>x!=a);renderList()}
+function save(){
+  if(!cur.tpl.trim()) cur.sel=[];
+  saved={tpl:cur.tpl,sel:[...cur.sel]};
+  closeDlg();const t=$('toast');t.style.display='block';setTimeout(()=>t.style.display='none',1500);
+}
+</script>
+</body>
+</html>
